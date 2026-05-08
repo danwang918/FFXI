@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sortie Strategy Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0b0e;
+    --bg2: #111318;
+    --bg3: #181b22;
+    --bg4: #1f232d;
+    --border: rgba(180,155,90,0.18);
+    --border-hover: rgba(180,155,90,0.4);
+    --gold: #c9a84c;
+    --gold-dim: #7a6230;
+    --gold-bright: #e8c96a;
+    --text: #d4cabb;
+    --text-dim: #7a7260;
+    --text-muted: #4a4840;
+    --red: #c44040;
+    --blue: #4a7ab5;
+    --teal: #3a8870;
+    --purple: #7a55b5;
+    --amber: #b57a30;
+    --green: #4a8855;
+    --pink: #b5558a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Crimson Pro', Georgia, serif;
+    font-size: 17px;
+    line-height: 1.65;
+    min-height: 100vh;
+  }
+
+  /* Subtle scanline texture */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+    pointer-events: none; z-index: 0;
+  }
+
+  .page { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  /* Header */
+  header { text-align: center; padding: 2.5rem 0 2rem; margin-bottom: 2rem; border-bottom: 1px solid var(--border); position: relative; }
+  header::after {
+    content: ''; position: absolute; bottom: -1px; left: 50%; transform: translateX(-50%);
+    width: 120px; height: 1px; background: var(--gold);
+  }
+  .header-eyebrow { font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: .25em; color: var(--gold-dim); text-transform: uppercase; margin-bottom: .75rem; }
+  h1 { font-family: 'Cinzel', serif; font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 700; color: var(--gold-bright); letter-spacing: .05em; line-height: 1.2; }
+  .header-sub { font-size: 14px; color: var(--text-dim); margin-top: .5rem; letter-spacing: .05em; font-style: italic; }
+
+  /* Setup toggle */
+  .setup-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 1.75rem; }
+  .setup-btn {
+    font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: .12em;
+    padding: 8px 24px; border: 1px solid var(--border);
+    background: transparent; color: var(--text-dim); cursor: pointer;
+    transition: all .2s; text-transform: uppercase;
+  }
+  .setup-btn:hover { border-color: var(--border-hover); color: var(--text); }
+  .setup-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.06); }
+
+  /* Boss grid */
+  .section-label {
+    font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: .2em;
+    color: var(--text-muted); text-transform: uppercase; margin-bottom: .75rem;
+    display: flex; align-items: center; gap: .75rem;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .boss-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px; margin-bottom: 1.75rem; }
+
+  .boss-btn {
+    background: var(--bg2); border: 1px solid var(--border);
+    padding: 10px 12px; cursor: pointer; text-align: left;
+    transition: all .18s; display: flex; flex-direction: column; gap: 2px;
+  }
+  .boss-btn:hover { border-color: var(--border-hover); background: var(--bg3); }
+  .boss-btn.active { border-color: var(--gold); background: var(--bg3); }
+  .boss-btn.active .bn { color: var(--gold-bright); }
+  .bn { font-family: 'Cinzel', serif; font-size: 12px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .bt { font-size: 11px; color: var(--text-dim); font-style: italic; }
+  .bs { font-size: 10px; color: var(--text-muted); font-family: 'Cinzel', serif; letter-spacing: .05em; }
+
+  /* Detail panel */
+  .detail { background: var(--bg2); border: 1px solid var(--border); }
+  .empty-state { padding: 3rem; text-align: center; color: var(--text-muted); font-style: italic; font-size: 15px; }
+
+  .detail-head {
+    padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  }
+  .detail-name { font-family: 'Cinzel', serif; font-size: 1.3rem; font-weight: 700; color: var(--gold-bright); }
+  .detail-meta { font-size: 13px; color: var(--text-dim); margin-top: 3px; font-style: italic; }
+  .setup-badge {
+    font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: .12em;
+    padding: 4px 12px; border: 1px solid var(--border); color: var(--text-muted); text-transform: uppercase; white-space: nowrap;
+  }
+
+  .strategy-row {
+    padding: .9rem 1.5rem; border-bottom: 1px solid var(--border);
+    background: var(--bg3);
+    font-size: 14.5px; color: var(--text); line-height: 1.7;
+  }
+  .strategy-label { font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: .15em; color: var(--gold-dim); text-transform: uppercase; margin-bottom: .3rem; }
+
+  .role-tabs { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 1px solid var(--border); }
+  .role-tab {
+    font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+    padding: 9px 15px; border: none; border-right: 1px solid var(--border);
+    background: transparent; color: var(--text-muted); cursor: pointer; transition: all .15s;
+  }
+  .role-tab:hover { color: var(--text); background: var(--bg3); }
+  .role-tab.active { color: var(--gold); background: var(--bg3); box-shadow: inset 0 -2px 0 var(--gold); }
+  .role-tab.has-content { color: var(--text-dim); }
+  .role-tab.has-content:hover { color: var(--text); }
+
+  .role-body { padding: 1.25rem 1.5rem; min-height: 140px; }
+  .role-na { color: var(--text-muted); font-style: italic; font-size: 15px; }
+  .role-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .role-list li { display: flex; gap: 10px; font-size: 15.5px; line-height: 1.6; color: var(--text); }
+  .role-list li .dot { color: var(--gold-dim); flex-shrink: 0; margin-top: 1px; }
+  .role-list li.warn { color: #e8c06a; font-weight: 600; }
+  .role-list li.warn .dot { color: #e8c06a; }
+  .role-list li.note { color: var(--text-dim); font-style: italic; font-size: 14px; }
+
+  /* Role color accents */
+  .role-tab[data-role="DRG"].active { color: #e06060; box-shadow: inset 0 -2px 0 #e06060; }
+  .role-tab[data-role="MNK"].active { color: #d0922a; box-shadow: inset 0 -2px 0 #d0922a; }
+  .role-tab[data-role="RDM"].active { color: #d04040; box-shadow: inset 0 -2px 0 #d04040; }
+  .role-tab[data-role="COR"].active { color: #8888cc; box-shadow: inset 0 -2px 0 #8888cc; }
+  .role-tab[data-role="DNC"].active { color: #c060c0; box-shadow: inset 0 -2px 0 #c060c0; }
+  .role-tab[data-role="GEO"].active { color: #60b060; box-shadow: inset 0 -2px 0 #60b060; }
+  .role-tab[data-role="PLD"].active { color: #6080cc; box-shadow: inset 0 -2px 0 #6080cc; }
+  .role-tab[data-role="BRD"].active { color: #60aacc; box-shadow: inset 0 -2px 0 #60aacc; }
+  .role-tab[data-role="WHM"].active { color: #cccccc; box-shadow: inset 0 -2px 0 #cccccc; }
+  .role-tab[data-role="WAR"].active { color: #cc4444; box-shadow: inset 0 -2px 0 #cc4444; }
+
+  footer { text-align: center; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-muted); font-family: 'Cinzel', serif; letter-spacing: .1em; }
+
+  @media (max-width: 600px) {
+    .page { padding: 1rem 1rem 3rem; }
+    .boss-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+    .role-tab { padding: 8px 10px; font-size: 10px; }
+    .detail-head { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="header-eyebrow">Final Fantasy XI · Odyssey</div>
+    <h1>Sortie Strategy Guide</h1>
+    <div class="header-sub">Per-role breakdowns for each encounter</div>
+  </header>
+
+  <div class="setup-row">
+    <button class="setup-btn active" onclick="switchSetup('pld')">9-Boss PLD Setup</button>
+    <button class="setup-btn" onclick="switchSetup('chill')">8-Boss Chill Setup</button>
+  </div>
+
+  <div class="section-label" id="objectivesLabel">Objectives</div>
+  <div class="boss-grid" id="objectivesGrid"></div>
+
+  <div class="section-label" id="bossesLabel">Bosses</div>
+  <div class="boss-grid" id="bossesGrid"></div>
+
+  <div class="detail" id="detail">
+    <div class="empty-state">Select an encounter above to view the strategy</div>
+  </div>
+
+  <footer>Sortie Guide &nbsp;·&nbsp; Last updated from spreadsheet &nbsp;·&nbsp; For internal raid use</footer>
+</div>
+
+<script>
+const DATA = {
+  pld: [
+    {
+      name:"Pre-buff / On-entry", tag:"Setup", step:"Step 1", type:"objective",
+      strategy:"Buff up before entering. DRG: no Angon on bosses, Thunderhands on bosses. MNK: Pop Ampulla, Grape Daifuku +1, Boost with Ask Sash.",
+      roles:{
+        DRG:"Diar > Diar SC on umbrals\nDouble thrust > penta SC on fomors\nImpulse drive on lizards\nBosses: no angon\nThunderhands on bosses",
+        MNK:"Pop Ampulla and spend money\nGrape Daifuku +1\nBoost with Ask Sash",
+        RDM:"Prebuff: Shell V (party), Haste II (party), Refresh III (magic ppl)\nAfter Entry: Temper II, Aquaveil, Gain-INT",
+        COR:"Prebuff: Naturalists Roll\nAfter Entry:\n1. Crooked SAM\n2. Random Deal (call it)\n3. Bolter's Roll\nAlways: Light Shot, Dia 3",
+        DNC:"Chocobo Jig II",
+        GEO:"Indi-Refresh / Haste for buffers?",
+        PLD:"Protect V (w/ Majesty)\nOther buffs?",
+        BRD:"Honor March\nValor Minuet V\nValor Minuet IV\nValor Minuet III\nAria of Passion"
+      }
+    },
+    {
+      name:"Shard A", tag:"Magic kill x3", step:"Step 2", type:"objective",
+      strategy:"RDM solo SC for MB to magic kill, or GEO acumen / malaise magic kill.",
+      roles:{
+        DRG:"N/A",
+        MNK:"Could Fusion SC: Asuran Fists -> Combo for MB",
+        RDM:"Temper II / Aquaveil / Gain INT\nSolo SC (CDC -> CDC -> Light -> Fire V)\nShould one-shot 6x Abject mobs (Acuex)",
+        COR:"N/A",
+        DNC:"N/A",
+        GEO:"Acumen / Malaise magic kill",
+        PLD:"N/A",
+        BRD:"N/A"
+      }
+    },
+    {
+      name:"Shard B", tag:"Non-lethal WS then kill x5", step:"Step 3", type:"objective",
+      strategy:"COR skillchain on elementals with Leaden Salute close.",
+      roles:{
+        DRG:"N/A",
+        MNK:"Umbrils Fusion SC: Asuran Fists -> Raging Fists. Should kill in 2-step.",
+        RDM:"N/A",
+        COR:"Take B teleporter - Run North to Fire Elementals\nSkillchain with Leaden Salute close on elementals\nLeaden > Viper Bite > Leaden",
+        DNC:"N/A",
+        GEO:"N/A",
+        PLD:"N/A",
+        BRD:"N/A"
+      }
+    },
+    {
+      name:"Shard C", tag:"Non-lethal MB then kill x3", step:"Step 4", type:"objective",
+      strategy:"DNC skillchain for non-lethal MB then kill.",
+      roles:{
+        DRG:"N/A",
+        MNK:"Could Fusion SC: Asuran Fists -> Combo for MB\nthen kill with Victory Smite x2 for double light",
+        RDM:"Non-lethal MB\nKill 3",
+        COR:"N/A",
+        DNC:"Skillchain for MB",
+        GEO:"Non-lethal MB",
+        PLD:"N/A",
+        BRD:"N/A"
+      }
+    },
+    {
+      name:"Shard D", tag:"Non-lethal 4-step SC then kill x3", step:"Step 5", type:"objective",
+      strategy:"PLD or BRD solo or work together for non-lethal 4-step skillchain then kill.",
+      roles:{
+        DRG:"N/A",
+        MNK:"Shijin Spiral -> Tornado Kick -> Tornado Kick -> Tornado Kick",
+        RDM:"N/A",
+        COR:"N/A",
+        DNC:"N/A",
+        GEO:"N/A",
+        PLD:"4-step Skill chain before kill",
+        BRD:"4-step Skill chain before kill"
+      }
+    },
+    {
+      name:"Degei (D)", tag:"Boss", step:"Step 6", type:"boss",
+      strategy:"TP rush (no skillchain). RDM/COR/GEO/BRD proc element. RDM stay at range for emergency heals (in case PLD is paralyzed).",
+      roles:{
+        DRG:"Chi Blast on pull\nImpetus, Focus, Dodge",
+        MNK:"N/A",
+        RDM:"Dia III\nDistract III (not crucial — if resisted, don't reapply)\nBack-up heals\nBlack Halo spam\nProc element",
+        COR:"SAM (save second roll for Bolter's after kill)\nProc element\nSavage Blade",
+        DNC:"Haste Samba / Box Step / Ruthless Stroke",
+        GEO:"Indi-Fury\nGeo-Frailty\nProc element\nBlack Halo",
+        PLD:"Barthundra\nBarparalyzra\nCure IV (w/ Majesty)",
+        BRD:"Soul Voice\nHonor March\nValor Minuet V\nValor Minuet IV\nBlade Madrigal\nAria of Passion\nSavage Blade\nProc element"
+      }
+    },
+    {
+      name:"Aita (H)", tag:"Boss", step:"Step 7", type:"boss",
+      strategy:"Stymie Gravity II + Indi-Gravity. Kite. TP rush (no skillchain). RDM/COR/GEO/BRD proc element.",
+      roles:{
+        DRG:"Switch to Staff for Shell Crusher if no SV songs\nChi Blast on pull\nImpetus, Focus, Dodge",
+        MNK:"N/A",
+        RDM:"Spontaneity\nGravity II x2\nDia III\nDistract III (Frazzle III if resisted)\nBlack Halo spam\nProc element",
+        COR:"Crooked Chaos Roll\nSamurai Roll\nProc element\nSavage Blade",
+        DNC:"Haste Samba / Box Step / Ruthless Stroke\n⚠ VERY IMPORTANT: Climactic WS your first 2 WS, then High Jump to avoid pulling hate. After High Jump, do 2 WS then Super Jump.",
+        GEO:"Indi-Gravity\nGeo-Frailty + entrust Indi-Haste\nProc element\nBlack Halo",
+        PLD:"Barthundra\nBarparalyzra\nFlash on Gravity II and kite\nCure IV self spam\nSrivatsa shield for max enmity",
+        BRD:"Song should last from Degei\nOpen with Shell Crusher\nProc element\nSavage Blade"
+      }
+    },
+    {
+      name:"Ghatjot (A)", tag:"Boss", step:"Step 8", type:"boss",
+      strategy:"TP rush (no skillchain). Can stun on /DRK.",
+      roles:{
+        DRG:"Chi Blast on pull\nImpetus, Focus, Dodge\nDon't use Howling Fist (causes Distortion)",
+        MNK:"N/A",
+        RDM:"Dia III\nDistract III (try to land once)\nBlack Halo\nStun (optional)",
+        COR:"SAM (save second roll for Bolter's after kill)\nSavage Blade\nStun (optional)",
+        DNC:"Haste Samba / Box Step / Ruthless Stroke\n⚠ DON'T RUDRA'S",
+        GEO:"Indi-Frailty\nGeo-Fury\nBlack Halo\nStun (optional)",
+        PLD:"Barwatera\nBarpoisonra\nCure IV (w/ Majesty)\nShield Bash (if not needed on other bosses)",
+        BRD:"Refresh songs when needed:\nHonor March\nValor Minuet V / IV / III\nAria of Passion\nSavage Blade\nStun (optional)"
+      }
+    },
+    {
+      name:"Leshnon (B)", tag:"Boss", step:"Step 9", type:"boss",
+      strategy:"TP rush (no skillchain).",
+      roles:{
+        DRG:"⚠ DO NOT Chi Blast if Thunder Hands\nImpetus, Focus, Dodge",
+        MNK:"N/A",
+        RDM:"Dia III\nDistract III (try to land once if PT damage is low)\nBlack Halo",
+        COR:"SAM (save second roll for Bolter's after kill)\nSavage Blade",
+        DNC:"Haste Samba / Box Step / Ruthless Stroke",
+        GEO:"Indi-Frailty\nGeo-Fury\nBlack Halo",
+        PLD:"Barthundra or Baraera\nAny bar-status-ra (lower chance of useful buff being stolen)\nAuspice\nCure IV (w/ Majesty)",
+        BRD:"Refresh song when needed:\nHonor March\nValor Minuet V / IV / III\nAria of Passion\nSavage Blade"
+      }
+    },
+    {
+      name:"Skomora (C)", tag:"Boss", step:"Step 10", type:"boss",
+      strategy:"TP rush (no skillchain). Can stun on /DRK. Can Impact. Can Absorb-stat.",
+      roles:{
+        DRG:"Chi Blast on pull\nImpetus, Focus, Dodge",
+        MNK:"N/A",
+        RDM:"Dia III\nImpact\nFrazzle III (try to land once)\nBlack Halo\nStun (optional)",
+        COR:"SAM (save second roll for Bolter's after kill)\nSavage Blade\nCrooked (unless DNC)\nBOLTER",
+        DNC:"Haste Samba / Box Step / Ruthless Stroke",
+        GEO:"Indi-Frailty\nGeo-Fury\nImpact\nBlack Halo\nStun (optional)",
+        PLD:"Barthundra\nBarparalyzra\nCure IV (w/ Majesty)\nHoly Circle\nSepulcher",
+        BRD:"Refresh song if needed:\nHonor March\nValor Minuet V / IV / III\nAria of Passion\nSavage Blade\nStun (optional)"
+      }
+    },
+    {
+      name:"Triboulex (G)", tag:"Boss", step:"Step 11", type:"boss",
+      strategy:"Can impact. Can stun on /DRK. Can absorb-TP/stat. Spread in all directions. TP rush.",
+      roles:{
+        DRG:"Switch to Staff for Shell Crusher if no SV songs\nChi Blast on pull\nImpetus, Focus, Dodge",
+        MNK:"N/A",
+        RDM:"Dia III\nFrazzle III\nDistract III\nBlack Halo spam\nStun",
+        COR:"SAM/CHAOS\nSavage Blade\nAbsorb-TP (optional)\nCrooked (unless DNC)\nBOLTER",
+        DNC:"Haste Samba / Box Step / Ruthless Stroke",
+        GEO:"Indi-Frailty\nGeo-Fury\nImpact\nAbsorb-TP (optional)\nStun (optional)",
+        PLD:"Barblizzara\nBarparalyzra\nHoly Circle before pull\nSepulcher / Fealty\nCure IV (w/ Majesty)",
+        BRD:"Basement songs:\nHonor March\nValor Minuet V\nValor Minuet IV\nBlade Madrigal\nAria of Passion\nOpen with Shell Crusher\nSavage Blade"
+      }
+    },
+    {
+      name:"Gartell (F)", tag:"Boss", step:"Step 12", type:"boss",
+      strategy:"Chainspell Bind into Gravity II (allow PLD to build enmity). Kite. TP rush (no skillchain).",
+      roles:{
+        DRG:"Switch to Staff for Shell Crusher if no SV songs\n⚠ DO NOT Chi Blast if Thunder Hands\nImpetus, Focus, Dodge",
+        MNK:"N/A",
+        RDM:"Bind\nChainspell\nGravity II until proc\nDia III\nStymie Distract III\nBlack Halo spam",
+        COR:"Crooked Chaos + SAM\nSavage Blade",
+        DNC:"Haste Samba / Box Step / Ruthless Stroke\n⚠ VERY IMPORTANT: Climactic WS your first 2 WS, then High Jump. After High Jump, do 2 WS then Super Jump.",
+        GEO:"Indi-Gravity\nWidened Compass\nGeo-Frailty + entrust Indi-Fury\nJudgment",
+        PLD:"Barthundra or Baraera\nAny bar-status-ra\nAuspice\nKite — self Cure IV spam\n20-23' distance\nSrivatsa shield for max enmity",
+        BRD:"Drop Aria for additional Madrigal:\nHonor March\nValor Minuet V / IV\nBlade Madrigal\nSword Madrigal\nWind Threnody II\nOpen with Shell Crusher after Wind Threnody II\nSavage Blade (or skillchain)"
+      }
+    },
+    {
+      name:"Dhartok (E)", tag:"Boss", step:"Step 13", type:"boss",
+      strategy:"Stun on pull (anyone except RDM). Gravity II. Kite on PLD. TP rush (no skillchain).",
+      roles:{
+        DRG:"Switch to Staff for Shell Crusher if no SV songs\nChi Blast on pull\nImpetus, Focus, Dodge\nDon't use Howling Fist (Distortion)",
+        MNK:"N/A",
+        RDM:"Stand w/ tank if kiting (avoid splash damage)\nGravity II\nDia III\nDistract III\nBlack Halo spam",
+        COR:"Crooked Chaos + SAM\nSavage Blade",
+        DNC:"Haste Samba / Box Step / Ruthless Stroke\n⚠ VERY IMPORTANT: Climactic WS your first 2 WS, then High Jump. After High Jump, do 2 WS then Super Jump.",
+        GEO:"Indi-Frailty\nGeo-Fury\nStun on pull\nJudgment",
+        PLD:"Barwatera\nBarpoisonra\nKite — 18' distance",
+        BRD:"Basement songs:\nHonor March\nValor Minuet V / IV\nBlade Madrigal\nAria of Passion\nOpen with Shell Crusher\nSavage Blade"
+      }
+    },
+    {
+      name:"Aminon", tag:"Final Boss", step:"Step 14", type:"boss",
+      strategy:"PLD pre-buff with Crusade, Phalanx, Stoneskin. Flash at 21 yalms. Run back ~5 yalms, wait 2 sec, continue running (avoids buff wipe). If failed, RDM quickly rebuff PLD. Gather everyone, buff/debuff, WS & spam Absorb-TP to victory.",
+      roles:{
+        DRG:"N/A",
+        MNK:"Chi Blast on pull\nMaintain Penance with Chi Blast (1m40s duration each)\nCall for Random Deal after having only Chi Blast & Footwork on cooldown\nCall for Wild Card after using Footwork & Chi Blast\nWith ideal resets: ~6m40s fight time\nRotate: Raging Fists, Howling Fists, Dragon Kick, Tornado Kick",
+        RDM:"Wait until 1st TP move is used on pull, then Stymie > Sleep 2\nDia III\nFrazzle III\nPoison II\nParalyze II\nAbsorb-MND\nAbsorb-STR\nImpact\nAbsorb-TP on cooldown\nBlack Halo",
+        COR:"Wait for buffing time\nPLD Setup: Crooked Card + Tactician's Roll, Miser's Roll\nMNK Setup: 1) SAM Roll 2) Everyone: Crooked + Chaos\nLight Shot (Dia III > IV) spam\nAbsorb-TP\nSavage Blade\nWC/RD when possible",
+        DNC:"Box Step, Quick Step, Stutter Step\nAlternate Ruthless Stroke / Rudra's Storm\nJump to shed enmity\nUtilize Prishe Boots +1 / Icarus Wings under Climactic Flourish\nCall for Random Deal and force Climactic resets\nPop Sodas",
+        GEO:"Bolster\nIndi-Fury\nGeo-Frailty\nEntrust Indi-STR\nAbsorb-TP on cooldown\nJudgment",
+        PLD:"Cure (w/ Majesty)\nStoneskin (keep up like Utsusemi — don't let it drop)\nPhalanx\nAuspice\nKnights of Round",
+        BRD:"Soul Voice\nDark Threnody II\nHonor March\n2x Valor Minuet\nMadrigal\nAria of Passion\nBallad 3 (PLD, WHM, RDM)\nAbsorb-TP on cooldown\nMordant Rime"
+      }
+    }
+  ],
+  chill: [
+    {
+      name:"Pre-buff / On-entry", tag:"Setup", step:"", type:"objective",
+      strategy:"Buff up before entering. No PLD in this setup — WHM takes support role.",
+      roles:{
+        RDM:"Shell V (party)\nHaste II (party)\nTemper II (self)\nGain-INT (solo MB on objective A)",
+        COR:"Prebuff: Naturalists Roll\nAfter Entry:\n1. Crooked SAM\n2. Random Deal (call it)\n3. Bolter's Roll\nAlways: Light Shot, Dia 3",
+        BRD:"Honor March\nValor Minuet V\nValor Minuet IV\nValor Minuet III\nAria of Passion",
+        GEO:"Indi-Refresh / Haste for buffers?\nEntrust > Indi-Regen on COR or BRD",
+        WHM:"Afflatus Solace / Light Arts / Sublimation\nReraise 4\nProtectra V\nShellra V\nAuspice\nBoost-STR",
+        WAR:"Reset windower /lua load anchor\nSneak Invis\nRemedy\nFood / Reraise\n//lua load scoreboard\n//sb visible"
+      }
+    },
+    {
+      name:"Shard A", tag:"Magic kill x3", step:"", type:"objective",
+      strategy:"RDM solo SC for MB to magic kill.",
+      roles:{
+        RDM:"Solo SC + MB",
+        COR:"N/A",
+        BRD:"N/A",
+        GEO:"Acumen / Malaise magic kill",
+        WHM:"N/A",
+        WAR:"N/A"
+      }
+    },
+    {
+      name:"Shard B", tag:"Non-lethal WS then kill x5", step:"", type:"objective",
+      strategy:"BRD + COR skillchain (non-kill MB).",
+      roles:{
+        RDM:"N/A",
+        COR:"Take B teleporter - Run North to Fire Elementals\nSkillchain with Leaden Salute close on elementals\nRudra > Leaden",
+        BRD:"Take B teleporter - Run North to Fire Elementals\nSkillchain with Leaden Salute close on elementals\nRudra > Leaden",
+        GEO:"N/A",
+        WHM:"N/A",
+        WAR:"N/A"
+      }
+    },
+    {
+      name:"Shard C", tag:"Non-lethal MB then kill x3", step:"", type:"objective",
+      strategy:"DNC skillchain for non-lethal MB then kill.",
+      roles:{
+        RDM:"Non-lethal MB\nKill 3",
+        COR:"N/A",
+        BRD:"N/A",
+        GEO:"Ghosts = Take B Teleporter - Run South\nCorses = Take C Teleporter - Run North\nNon-lethal MB (usually Fire)",
+        WHM:"Ghosts = Take B Teleporter - Run South\nCorses = Take C Teleporter - Run North\n3x MB Dia/Banish\nHeal",
+        WAR:"Ghosts = Take B Teleporter - Run South\nCorses = Take C Teleporter - Run North\nMake Light SC > MB > Kill"
+      }
+    },
+    {
+      name:"Shard D", tag:"Non-lethal 4-step SC then kill x3", step:"", type:"objective",
+      strategy:"PLD or BRD solo or work together for non-lethal 4-step skillchain then kill.",
+      roles:{
+        RDM:"N/A",
+        COR:"N/A",
+        BRD:"4-step Skill chain before kill\nInfinite Aeolian Edge",
+        GEO:"N/A",
+        WHM:"Heal",
+        WAR:"4-step SC with Great Axe\nSturmwind <> Steel Cyclone"
+      }
+    },
+    {
+      name:"Ghatjot (A)", tag:"Boss", step:"", type:"boss",
+      strategy:"TP rush (no skillchain). Can stun on /DRK.",
+      roles:{
+        RDM:"Dia III\nBlack Halo\nStun (optional)",
+        COR:"SAM (save second roll for Bolter's after kill)\nSavage Blade\nStun (optional)",
+        BRD:"Refresh songs when needed:\nHonor March\nValor Minuet V / IV / III\nAria of Passion\nSavage Blade\nStun (optional)",
+        GEO:"Indi-Frailty\nGeo-Fury\nTishtrya - Judgment\nBlack Halo (alternative)\nStun (optional)",
+        WHM:"Divine Caress (pop before fight)\nAuspice\nBoost-STR\nBarpoisonra\nBarwatera\nPoisona (w/ Divine Caress on)",
+        WAR:"Warcry\nArmor Break\nChango - Upheaval"
+      }
+    },
+    {
+      name:"Leshnon (B)", tag:"Boss", step:"", type:"boss",
+      strategy:"TP rush (no skillchain).",
+      roles:{
+        RDM:"Dia III\nBlack Halo",
+        COR:"SAM (save second roll for Bolter's after kill)\nSavage Blade",
+        BRD:"Refresh song when needed:\nHonor March\nValor Minuet V / IV / III\nAria of Passion\nSavage Blade",
+        GEO:"Indi-Frailty\nGeo-Fury\nTishtrya - Judgment\nBlack Halo (alternative)",
+        WHM:"Thunder Hands = Barthundra\nWind Hands = Baraera\nAuspice\nBoost-STR\nSacrosanctity (when ready to pull)\nCuraga",
+        WAR:"Warcry\nArmor Break\nSword - Savage Blade"
+      }
+    },
+    {
+      name:"Skomora (C)", tag:"Boss", step:"", type:"boss",
+      strategy:"TP rush (no skillchain). Can stun on /DRK. Can Impact. Can absorb-stat.",
+      roles:{
+        RDM:"Dia III\nImpact\nBlack Halo\nStun (optional)",
+        COR:"SAM (save second roll for Bolter's after kill)\nSavage Blade\nCrooked BOLTER",
+        BRD:"Refresh song if needed:\nHonor March\nValor Minuet V / IV / III\nAria of Passion\nSavage Blade\nStun (optional)",
+        GEO:"Indi-Frailty\nGeo-Fury\nImpact\nTishtrya - Judgment\nBlack Halo (alternative)\nStun (optional)",
+        WHM:"Baramnesra\nBarfira\nAuspice\nBoost-STR\nCuraga",
+        WAR:"Warcry\nArmor Break\nSword - Savage Blade"
+      }
+    },
+    {
+      name:"Degei (D)", tag:"Boss", step:"", type:"boss",
+      strategy:"TP rush (no skillchain). RDM/COR/GEO/BRD proc element.",
+      roles:{
+        RDM:"Dia III\nBack-up heals\nProc element\nBlack Halo",
+        COR:"SAM (save second roll for Bolter's after kill)\nProc element\nSavage Blade",
+        BRD:"Soul Voice\nHonor March\nValor Minuet V\nValor Minuet IV\nBlade Madrigal\nAria of Passion\nSavage Blade\nProc element",
+        GEO:"Indi-Fury\nGeo-Frailty\nTishtrya - Judgment\nBlack Halo (alternative)\nProc Element (optional)\nStun (optional)",
+        WHM:"Barparalyzra\nBarblizzara\nAuspice\nBoost-STR\nCuraga",
+        WAR:"Formers on way for 4x WS\nWarcry\nArmor Break\nSword - Savage Blade"
+      }
+    },
+    {
+      name:"Triboulex (C Basement)", tag:"Boss", step:"", type:"boss",
+      strategy:"Can impact. Can stun on /DRK. Can absorb-TP/stat. Spread in all directions. TP rush.",
+      roles:{
+        RDM:"Dia III\nFrazzle III\nDistract III\nImpact\nBlack Halo\nAbsorb-TP (optional)\nStun (optional)",
+        COR:"SAM / CHAOS\nSavage Blade\nAbsorb-TP (optional)\nCrooked BOLTER",
+        BRD:"Basement songs:\nHonor March\nValor Minuet V\nValor Minuet IV\nBlade Madrigal\nAria of Passion\nOpen with Shell Crusher\nSavage Blade",
+        GEO:"Indi-Frailty\nGeo-Fury\nJudgment\nImpact\nAbsorb-TP (optional)\nStun (optional)",
+        WHM:"Baramnesra\nBarfira\nAuspice\nBoost-STR\nCuraga (optional)\nBanish 3 once",
+        WAR:'Stack together, 5" from NM, opposite PLD\nWarcry\nArmor Break\nTomahawk\nChango - Upheaval'
+      }
+    },
+    {
+      name:"Dhartok (A Basement)", tag:"Boss", step:"", type:"boss",
+      strategy:"Stun on pull (anyone except RDM). Gravity II. Kite on PLD. TP rush (no skillchain).",
+      roles:{
+        RDM:"Dark Arts / Saboteur / Windstorm\nGravity II\nDia III\nDistract III\nBlack Halo",
+        COR:"Crooked Chaos\nSAM\nSavage Blade",
+        BRD:"Basement songs:\nHonor March\nValor Minuet V / IV\nBlade Madrigal\nAria of Passion\nOpen with Shell Crusher\nSavage Blade",
+        GEO:"Indi-Frailty\nGeo-Fury\nStun on pull (optional if /DRK)\nJudgment",
+        WHM:"Divine Caress (pop before fight)\nAuspice\nBarpoisonra\nBarwatera\nPoisona\nCuraga",
+        WAR:"Warcry\nArmor Break\nTomahawk\nChango - Upheaval"
+      }
+    },
+    {
+      name:"Gartell (B Basement)", tag:"Boss", step:"", type:"boss",
+      strategy:"Chainspell Bind into Gravity II (allow PLD to build enmity). Kite. TP rush (no skillchain).",
+      roles:{
+        RDM:"Dark Arts + Windstorm\nChainspell / Saboteur Bind\nGravity II until it lands\nTry to land Distract III\nLight Arts\nDia III\nBlack Halo",
+        COR:"Crooked Chaos\nSAM\nSavage Blade",
+        BRD:"Drop Aria for additional Madrigal:\nHonor March\nValor Minuet V / IV\nBlade Madrigal\nSword Madrigal\nWind Threnody II\nOpen with Shell Crusher after Wind Threnody II\nSavage Blade (or skillchain)",
+        GEO:"Indi-Gravity\nWidened Compass\nGeo-Frailty\nEntrust > Indi-Fury (not PLD)\nJudgment",
+        WHM:"Thunder Hands = Barthundra\nWind Hands = Baraera\nAuspice\nBoost-STR\n(right before fight): Sacrosanctity\nAsylum\nCuraga",
+        WAR:"Warcry\nArmor Break\nTomahawk\nMighty Strikes / Brazen Rush\nShining One (Kaja Polearm) - Impulse Drive"
+      }
+    },
+    {
+      name:"Aita (D Basement)", tag:"Boss", step:"", type:"boss",
+      strategy:"Stymie Gravity II + Indi-Gravity. Kite. TP rush (no skillchain). RDM/COR/GEO/BRD proc element.",
+      roles:{
+        RDM:"Spontaneity\nGravity II x2\nDia III\nDistract III\nProc element\nBlack Halo",
+        COR:"Crooked Chaos\nSamurai Roll\nProc element\nSavage Blade",
+        BRD:"Song should last from Degei\nOpen with Shell Crusher\nProc element\nSavage Blade",
+        GEO:"Indi-Gravity\nGeo-Frailty + entrust Indi-Haste\nProc element (optional)\nJudgment\nBlack Halo (alt)",
+        WHM:"Barblizzara\nBarparalyzra\nAuspice\nBoost-STR\nCuraga",
+        WAR:"Warcry\nArmor Break\nTomahawk\nMighty Strikes / Brazen Rush (if available)\nAgwu's Claymore - Resolution\nSword - Savage Blade"
+      }
+    }
+  ]
+};
+
+let setup = 'pld', boss = null, role = null;
+
+function switchSetup(s) {
+  setup = s; boss = null; role = null;
+  document.querySelectorAll('.setup-btn').forEach((b,i) => b.classList.toggle('active', (i===0&&s==='pld')||(i===1&&s==='chill')));
+  render();
+  document.getElementById('detail').innerHTML = '<div class="empty-state">Select an encounter above to view the strategy</div>';
+}
+
+function render() {
+  const entries = DATA[setup];
+  const objectives = entries.filter(e => e.type === 'objective');
+  const bosses = entries.filter(e => e.type === 'boss');
+  document.getElementById('objectivesGrid').innerHTML = objectives.map((b,i) => bossBtn(b, entries.indexOf(b))).join('');
+  document.getElementById('bossesGrid').innerHTML = bosses.map((b,i) => bossBtn(b, entries.indexOf(b))).join('');
+}
+
+function bossBtn(b, idx) {
+  const active = boss === idx ? ' active' : '';
+  return `<button class="boss-btn${active}" onclick="selectBoss(${idx})">
+    <span class="bn">${b.name}</span>
+    <span class="bt">${b.tag}</span>
+    ${b.step ? `<span class="bs">${b.step}</span>` : ''}
+  </button>`;
+}
+
+function selectBoss(idx) {
+  boss = idx; role = null;
+  render();
+  renderDetail();
+}
+
+function renderDetail() {
+  const b = DATA[setup][boss];
+  const roles = Object.keys(b.roles);
+  if (!role || !b.roles[role]) role = roles[0];
+
+  const tabs = roles.map(r => {
+    const hasContent = b.roles[r] && b.roles[r] !== 'N/A';
+    return `<button class="role-tab${r===role?' active':''} ${hasContent?'has-content':''}" data-role="${r}" onclick="selectRole('${r}')">${r}</button>`;
+  }).join('');
+
+  const content = b.roles[role];
+  let body;
+  if (!content || content === 'N/A') {
+    body = `<span class="role-na">No specific actions for ${role} on this encounter.</span>`;
+  } else {
+    const lines = content.split('\n').filter(l => l.trim());
+    body = `<ul class="role-list">${lines.map(l => {
+      const isWarn = l.startsWith('⚠');
+      const isNote = l.startsWith('//') || l.startsWith('Note');
+      return `<li class="${isWarn?'warn':isNote?'note':''}"><span class="dot">${isWarn?'⚠':'›'}</span><span>${l.replace(/^⚠\s*/,'')}</span></li>`;
+    }).join('')}</ul>`;
+  }
+
+  const setupLabel = setup === 'pld' ? '9-Boss PLD' : '8-Boss Chill';
+  document.getElementById('detail').innerHTML = `
+    <div class="detail-head">
+      <div>
+        <div class="detail-name">${b.name}</div>
+        <div class="detail-meta">${b.step ? b.step + ' · ' : ''}${b.tag}</div>
+      </div>
+      <span class="setup-badge">${setupLabel}</span>
+    </div>
+    <div class="strategy-row">
+      <div class="strategy-label">Overview</div>
+      ${b.strategy}
+    </div>
+    <div class="role-tabs">${tabs}</div>
+    <div class="role-body">${body}</div>
+  `;
+}
+
+function selectRole(r) { role = r; renderDetail(); }
+
+render();
+</script>
+</body>
+</html>
